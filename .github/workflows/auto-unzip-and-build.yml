@@ -1,0 +1,42 @@
+name: Auto Unzip & Release APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ekstrak ZIP otomatis
+        run: |
+          unzip -o TabunganReceh-Android.zip -d ./
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Release APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Tabungan Receh v1.0.${{ github.run_number }}
+          body: "Rilis otomatis aplikasi Android Tabungan Receh (Kotlin + Fingerprint)."
+          files: app/build/outputs/apk/debug/app-debug.apk
